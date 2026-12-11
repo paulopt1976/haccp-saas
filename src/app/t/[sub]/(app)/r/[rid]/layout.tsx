@@ -1,5 +1,6 @@
 import { exigirRestaurante } from "@/lib/auth";
 import { NavRestaurante } from "./nav";
+import { EstadoRede } from "@/components/estado-rede";
 
 export default async function Layout({ children, params }: {
   children: React.ReactNode; params: Promise<{ sub: string; rid: string }>;
@@ -10,6 +11,7 @@ export default async function Layout({ children, params }: {
     <>
       <NavRestaurante rid={rid} nome={r.nome} gestor={u.papel === "gestor"} />
       <main>
+        <EstadoRede uid={u.id} rid={rid} />
         {!ativa && (
           <div className="alert bad">
             A licença deste restaurante está {r.licencaEstado === "suspensa" ? "suspensa" : `expirada desde ${r.licencaValidade}`}.
