@@ -16,10 +16,6 @@ if [ ! -f .env ]; then
   PORT=3100
   while ss -ltnH "sport = :$PORT" | grep -q .; do PORT=$((PORT+1)); done
   read -rp "Email (certificados SSL e login do super admin): " EMAIL
-  while :; do
-    read -rsp "Palavra-passe do super admin (12+ caracteres): " PW; echo
-    [ ${#PW} -ge 12 ] && break; echo "Demasiado curta."
-  done
   umask 077
   cat > .env <<EOT
 ROOT_DOMAIN=$DOM
@@ -28,7 +24,6 @@ ACME_EMAIL=$EMAIL
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
 SESSION_SECRET=$(openssl rand -base64 48 | tr -d '\n')
 SUPERADMIN_EMAIL=$EMAIL
-SUPERADMIN_PASSWORD=$PW
 EOT
   echo "Configuração guardada em deploy/.env (app na porta local $PORT)"
 fi
@@ -39,9 +34,15 @@ docker compose up -d --build
 for i in $(seq 1 30); do curl -fsS "http://127.0.0.1:$APP_PORT/api/hosts" >/dev/null 2>&1 && break; sleep 2; done
 
 echo "2/4 A criar o super admin..."
-if [ -n "${SUPERADMIN_PASSWORD:-}" ]; then
-  docker compose exec -T app npm run seed
-  sed -i 's/^SUPERADMIN_PASSWORD=.*/SUPERADMIN_PASSWORD=/' .env
+# A palavra-passe nunca é gravada em ficheiro: passa só para o comando que cria o utilizador.
+if [ ! -f .admin-criado ]; then
+  while :; do
+    read -rsp "Palavra-passe do super admin (12+ caracteres, qualquer caráter): " PW; echo
+    [ ${#PW} -ge 12 ] && break; echo "Demasiado curta."
+  done
+  SUPERADMIN_PASSWORD="$PW" docker compose exec -T -e SUPERADMIN_PASSWORD app npm run seed
+  unset PW
+  touch .admin-criado
 fi
 
 echo "3/4 A configurar o nginx (só o site HACCP)..."
