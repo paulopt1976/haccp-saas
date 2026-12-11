@@ -12,6 +12,6 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const root = ROOT_DOMAIN.split(":")[0];
   const subs = await db.select({ s: clientes.subdominio }).from(clientes);
-  const hosts = [root, `${ADMIN_SUBDOMAIN}.${root}`, ...subs.map((x) => `${x.s}.${root}`)];
+  const hosts = [root, `www.${root}`, `${ADMIN_SUBDOMAIN}.${root}`, ...subs.map((x) => `${x.s}.${root}`)];
   return new NextResponse(hosts.join("\n") + "\n", { headers: { "content-type": "text/plain" } });
 }

@@ -12,7 +12,7 @@ command -v docker >/dev/null || { echo "A instalar Docker..."; curl -fsSL https:
 command -v certbot >/dev/null || { echo "A instalar certbot..."; apt-get update -qq && apt-get install -y -qq certbot; }
 
 if [ ! -f .env ]; then
-  read -rp "Domínio principal [haccp.paulomartins.vip]: " DOM; DOM=${DOM:-haccp.paulomartins.vip}
+  read -rp "Domínio principal [gestaosst.com]: " DOM; DOM=${DOM:-gestaosst.com}
   PORT=3100
   while ss -ltnH "sport = :$PORT" | grep -q .; do PORT=$((PORT+1)); done
   read -rp "Email (certificados SSL e login do super admin): " EMAIL

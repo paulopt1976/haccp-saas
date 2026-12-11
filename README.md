@@ -51,6 +51,7 @@ Certificados: um certificado Let's Encrypt cobre o domínio, o `admin` e todos o
 1. **DNS:** dois registos A a apontar para o IP do VPS: `DOMINIO` e `*.DOMINIO`.
 2. No VPS, dentro do repositório: `bash deploy/install.sh`.
 3. Atualizar mais tarde: `bash deploy/update.sh`.
+4. Mudar de domínio: `bash deploy/mudar-dominio.sh novo-dominio.pt` (apaga o certificado e a configuração nginx do domínio antigo).
 
 Cópia de segurança da base de dados:
 
