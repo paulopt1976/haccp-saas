@@ -12,6 +12,14 @@ command -v docker >/dev/null || { echo "A instalar Docker..."; curl -fsSL https:
 command -v certbot >/dev/null || { echo "A instalar certbot..."; apt-get update -qq && apt-get install -y -qq certbot; }
 
 if [ ! -f .env ]; then
+  # A palavra-passe da BD fica gravada no volume na 1.ª instalação: um .env novo não lhe acede.
+  if docker volume inspect haccp_db >/dev/null 2>&1; then
+    echo "Já existe a base de dados de uma instalação anterior (volume haccp_db), mas não há deploy/.env."
+    echo "Se essa base de dados não tem nada que interesse, apague-a com:"
+    echo "  cd $(pwd) && docker compose down -v"
+    echo "e volte a correr este script."
+    exit 1
+  fi
   read -rp "Domínio principal [gestaosst.com]: " DOM; DOM=${DOM:-gestaosst.com}
   PORT=3100
   while ss -ltnH "sport = :$PORT" | grep -q .; do PORT=$((PORT+1)); done
