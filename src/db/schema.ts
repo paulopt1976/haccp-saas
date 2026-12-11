@@ -115,3 +115,10 @@ export const naoConformidades = pgTable("nao_conformidades", {
   fechadoEm: timestamp("fechado_em", { withTimezone: true }),
   criadoEm: criadoEm(),
 }, (t) => [index("nc_rest_estado_idx").on(t.restauranteId, t.estado)]);
+
+/** Tentativas de login falhadas, para travar ataques de força bruta. */
+export const tentativasLogin = pgTable("tentativas_login", {
+  id: id(),
+  chave: text("chave").notNull(),
+  criadoEm: criadoEm(),
+}, (t) => [index("tentativas_chave_data_idx").on(t.chave, t.criadoEm)]);

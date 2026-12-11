@@ -53,8 +53,10 @@ Certificados: um certificado Let's Encrypt cobre o domínio, o `admin` e todos o
 3. Atualizar mais tarde: `bash deploy/update.sh`.
 4. Mudar de domínio: `bash deploy/mudar-dominio.sh novo-dominio.pt` (apaga o certificado e a configuração nginx do domínio antigo).
 
-Cópia de segurança da base de dados:
+Cópias de segurança: `deploy/backup.sh` corre todos os dias às 03:30 (cron) e guarda 30 dias em `/opt/haccp-backups`. Convém copiar essa pasta para fora do VPS de vez em quando. Restaurar:
 
 ```bash
-cd deploy && docker compose exec -T db pg_dump -U haccp haccp | gzip > backup-$(date +%F).sql.gz
+gunzip -c /opt/haccp-backups/FICHEIRO.sql.gz | docker compose -f deploy/docker-compose.yml exec -T db psql -U haccp haccp
 ```
+
+Segurança: login bloqueado 15 minutos após 5 falhas por conta (20 por IP), cabeçalhos de segurança (HSTS, frame-ancestors, nosniff), sessões presas ao subdomínio e contas desativadas perdem o acesso de imediato.
