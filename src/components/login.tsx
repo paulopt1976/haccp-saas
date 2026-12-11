@@ -1,11 +1,13 @@
 import { entrar } from "@/lib/login-actions";
 
-export function Login({ area, titulo, erro }: { area: string; titulo: string; erro?: boolean }) {
+export function Login({ area, titulo, erro }: { area: string; titulo: string; erro?: string }) {
   return (
     <main className="login">
       <div className="card">
         <h2>{titulo}</h2>
-        {erro && <div className="alert bad">Email ou palavra-passe errados.</div>}
+        {erro === "bloqueado"
+          ? <div className="alert bad">Demasiadas tentativas falhadas. Espere 15 minutos e tente de novo.</div>
+          : erro && <div className="alert bad">Email ou palavra-passe errados.</div>}
         <form action={entrar.bind(null, area)}>
           <label>Email<input name="email" type="email" required autoComplete="username" /></label>
           <label>Palavra-passe<input name="password" type="password" required autoComplete="current-password" /></label>

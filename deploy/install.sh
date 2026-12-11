@@ -59,6 +59,8 @@ bash ./nginx.sh
 echo "4/4 A pedir o certificado SSL..."
 bash ./sync-certs.sh
 echo "*/5 * * * * root bash $DIR/sync-certs.sh >> /var/log/haccp-certs.log 2>&1" > /etc/cron.d/haccp-certs
+echo "30 3 * * * root bash $DIR/backup.sh >> /var/log/haccp-backup.log 2>&1" > /etc/cron.d/haccp-backup
+echo "Cópias de segurança diárias às 03:30 em /opt/haccp-backups"
 
 echo
 echo "Pronto: https://admin.$ROOT_DOMAIN"

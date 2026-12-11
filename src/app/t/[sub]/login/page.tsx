@@ -9,5 +9,5 @@ export default async function Page({ params, searchParams }: {
   const c = await clientePorSubdominio(sub);
   if (!c) notFound();
   const { erro } = await searchParams;
-  return <Login area={sub} titulo={c.nome} erro={!!erro} />;
+  return <Login area={sub} titulo={c.nome} erro={erro} />;
 }
