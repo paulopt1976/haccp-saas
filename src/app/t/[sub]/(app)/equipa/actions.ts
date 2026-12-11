@@ -29,3 +29,12 @@ export async function definirAtivo(sub: string, uid: string, ativo: boolean) {
   await db.update(utilizadores).set({ ativo }).where(and(eq(utilizadores.id, uid), eq(utilizadores.clienteId, cliente.id)));
   revalidatePath("/", "layout");
 }
+
+export async function definirPin(sub: string, uid: string, form: FormData) {
+  const { cliente } = await exigirGestor(sub);
+  const pin = txt(form, "pin");
+  if (!/^\d{4,6}$/.test(pin)) throw new Error("O PIN tem de ter 4 a 6 algarismos.");
+  await db.update(utilizadores).set({ pinHash: await hashPassword(pin) })
+    .where(and(eq(utilizadores.id, uid), eq(utilizadores.clienteId, cliente.id), eq(utilizadores.papel, "equipa")));
+  revalidatePath("/", "layout");
+}

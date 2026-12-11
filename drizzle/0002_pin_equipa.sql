@@ -1,0 +1,1 @@
+ALTER TABLE "utilizadores" ADD COLUMN "pin_hash" text;

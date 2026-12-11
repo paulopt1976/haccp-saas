@@ -39,3 +39,30 @@ export async function lerSessao(): Promise<Sessao | null> {
 export async function terminarSessao() {
   (await cookies()).delete(COOKIE);
 }
+
+// Tablet ativado: cookie assinado que liga este dispositivo a um restaurante.
+const TABLET = "haccp_tablet";
+const TABLET_S = 60 * 60 * 24 * 365;
+export type Tablet = { cid: string; rid: string };
+
+export async function ativarTablet(t: Tablet) {
+  const payload = Buffer.from(JSON.stringify(t)).toString("base64url");
+  (await cookies()).set(TABLET, `${payload}.${sign("tablet:" + payload)}`, {
+    httpOnly: true, sameSite: "lax", path: "/", maxAge: TABLET_S,
+    secure: process.env.NODE_ENV === "production",
+  });
+}
+
+export async function lerTablet(): Promise<Tablet | null> {
+  const raw = (await cookies()).get(TABLET)?.value;
+  if (!raw) return null;
+  const [payload, sig] = raw.split(".");
+  if (!payload || !sig) return null;
+  const a = Buffer.from(sig), b = Buffer.from(sign("tablet:" + payload));
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  try { return JSON.parse(Buffer.from(payload, "base64url").toString()) as Tablet; } catch { return null; }
+}
+
+export async function desativarTablet() {
+  (await cookies()).delete(TABLET);
+}

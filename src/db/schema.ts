@@ -32,6 +32,8 @@ export const utilizadores = pgTable("utilizadores", {
   email: text("email").notNull().unique(),
   nome: text("nome").notNull(),
   passwordHash: text("password_hash").notNull(),
+  /** PIN curto (equipa), para entrar num tablet ativado pelo gestor */
+  pinHash: text("pin_hash"),
   papel: text("papel", { enum: PAPEIS }).notNull(),
   /** null só para super_admin */
   clienteId: uuid("cliente_id").references(() => clientes.id, { onDelete: "cascade" }),

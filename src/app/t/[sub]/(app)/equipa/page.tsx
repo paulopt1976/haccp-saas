@@ -2,7 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { db, utilizadores, restaurantes } from "@/db";
 import { exigirGestor } from "@/lib/auth";
 import { Tabela } from "@/components/ui";
-import { criarUtilizador, definirAtivo } from "./actions";
+import { criarUtilizador, definirAtivo, definirPin } from "./actions";
 
 export default async function Equipa({ params }: { params: Promise<{ sub: string }> }) {
   const { sub } = await params;
@@ -20,6 +20,12 @@ export default async function Equipa({ params }: { params: Promise<{ sub: string
           ["Nome", (u) => u.nome], ["Email", (u) => u.email],
           ["Perfil", (u) => (u.papel === "gestor" ? "Gestor" : "Equipa")],
           ["Restaurante", (u) => (u.papel === "gestor" ? "Todos" : nomeRest(u.restauranteId))],
+          ["PIN", (u) => u.papel !== "equipa" ? "—" : (
+            <form action={definirPin.bind(null, sub, u.id)} className="row">
+              <input name="pin" inputMode="numeric" pattern="[0-9]{4,6}" maxLength={6} placeholder={u.pinHash ? "••••" : "novo"} required style={{ width: 80 }} />
+              <button className="btn sec sm">{u.pinHash ? "Mudar" : "Definir"}</button>
+            </form>
+          )],
           ["Estado", (u) => u.id === eu.id ? <span className="tag ok">Ativo</span> : (
             <form action={definirAtivo.bind(null, sub, u.id, !u.ativo)} className="row">
               <span className={`tag ${u.ativo ? "ok" : "bad"}`}>{u.ativo ? "Ativo" : "Inativo"}</span>
