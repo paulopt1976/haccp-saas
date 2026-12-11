@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   // Em desenvolvimento, permite abrir admin.haccp.localhost, cliente.haccp.localhost, etc.
   allowedDevOrigins: [root, `*.${root}`],
   poweredByHeader: false,
+  // pdfkit lê os ficheiros das fontes do disco: não o empacotar.
+  serverExternalPackages: ["pdfkit"],
   async headers() {
     return [{
       source: "/:path*",
