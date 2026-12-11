@@ -19,6 +19,13 @@ export default async function Relatorios({ params, searchParams }: P) {
         </form>
       </div>
       <div className="card">
+        <h2>Relatório em PDF</h2>
+        <div className="item">
+          <span className="t">Relatório de autocontrolo HACCP<br /><small>Resumo e todos os registos de {p.de} a {p.ate}, pronto a imprimir ou enviar à inspeção</small></span>
+          <a className="btn sm" href={`/r/${rid}/relatorio-pdf?${q}`}>Descarregar PDF</a>
+        </div>
+      </div>
+      <div className="card">
         <h2>Exportar para Excel (CSV)</h2>
         {TIPOS.map((t) => (
           <div className="item" key={t}>
