@@ -18,5 +18,5 @@ echo "A pedir certificado para: $(echo $MISSING)"
 ARGS=(); for h in $HOSTS; do ARGS+=(-d "$h"); done
 certbot certonly --webroot -w /var/www/certbot --cert-name haccp --expand \
   --non-interactive --agree-tos -m "$ACME_EMAIL" \
-  --deploy-hook "systemctl reload nginx" "${ARGS[@]}"
+  --deploy-hook "nginx -s reload" "${ARGS[@]}"
 bash ./nginx.sh com-ssl

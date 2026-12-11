@@ -4,8 +4,12 @@
 set -euo pipefail
 cd "$(dirname "$0")"; . ./.env
 PORT=${APP_PORT:-3100}
-CONF=/etc/nginx/sites-available/haccp.conf
-[ -d /etc/nginx/sites-available ] || CONF=/etc/nginx/conf.d/haccp.conf
+# Onde pôr o ficheiro: nginx do Ubuntu/Debian, nginx genérico ou aaPanel.
+ENABLED=""
+if [ -d /etc/nginx/sites-available ]; then CONF=/etc/nginx/sites-available/haccp.conf; ENABLED=/etc/nginx/sites-enabled/haccp.conf
+elif [ -d /etc/nginx/conf.d ]; then CONF=/etc/nginx/conf.d/haccp.conf
+elif [ -d /www/server/panel/vhost/nginx ]; then CONF=/www/server/panel/vhost/nginx/haccp.conf   # aaPanel
+else echo "Não encontrei a pasta de sites do nginx."; exit 1; fi
 CERT=/etc/letsencrypt/live/haccp
 
 proxy_block() { cat <<EOT
@@ -48,11 +52,12 @@ EOT
 
 mkdir -p /var/www/certbot
 mv "$CONF.new" "$CONF"
-[ -d /etc/nginx/sites-enabled ] && ln -sf "$CONF" /etc/nginx/sites-enabled/haccp.conf
+[ -n "$ENABLED" ] && ln -sf "$CONF" "$ENABLED"
 if ! nginx -t 2>/tmp/haccp-nginx-test; then
   cat /tmp/haccp-nginx-test
   echo "ERRO na configuração nginx. A remover a do HACCP para não afetar os outros sites."
-  rm -f "$CONF" /etc/nginx/sites-enabled/haccp.conf
+  rm -f "$CONF" ${ENABLED:+"$ENABLED"}
   exit 1
 fi
-systemctl reload nginx
+nginx -s reload
+echo "nginx: $CONF"
