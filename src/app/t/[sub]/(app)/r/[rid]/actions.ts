@@ -7,6 +7,7 @@ import {
 import { exigirRestaurante, exigirRestauranteAtivo } from "@/lib/auth";
 import { obrigatorio, txt, num, dataISO } from "@/lib/forms";
 import { hoje } from "@/lib/dates";
+import { ativarTablet, desativarTablet } from "@/lib/session";
 
 /** Limites na receção (suposição a validar com o plano HACCP de cada cliente). */
 const LIMITE_RECECAO = { refrigerado: 5, congelado: -15 } as const;
@@ -133,5 +134,18 @@ export async function criarTarefa(sub: string, rid: string, form: FormData) {
 export async function desativarTarefa(sub: string, rid: string, id: string) {
   await exigirGestorRest(sub, rid);
   await db.update(tarefasLimpeza).set({ ativo: false }).where(and(eq(tarefasLimpeza.id, id), eq(tarefasLimpeza.restauranteId, rid)));
+  refresh();
+}
+
+/** Liga este dispositivo ao restaurante: no ecrã de entrada aparece o login por PIN. */
+export async function ativarEsteTablet(sub: string, rid: string) {
+  const { cliente } = await exigirGestorRest(sub, rid);
+  await ativarTablet({ cid: cliente.id, rid });
+  refresh();
+}
+
+export async function desativarEsteTablet(sub: string, rid: string) {
+  await exigirGestorRest(sub, rid);
+  await desativarTablet();
   refresh();
 }

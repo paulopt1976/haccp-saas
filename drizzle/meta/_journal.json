@@ -15,6 +15,13 @@
       "when": 1797016312337,
       "tag": "0001_tentativas_login",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797016399263,
+      "tag": "0002_pin_equipa",
+      "breakpoints": true
     }
   ]
 }
