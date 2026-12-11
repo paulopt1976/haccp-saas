@@ -1,0 +1,32 @@
+# Produção num VPS que já tem nginx: Postgres + app.
+# A app só escuta em 127.0.0.1; o nginx do VPS faz o HTTPS e encaminha para ela.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: haccp
+      POSTGRES_USER: haccp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "haccp"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build:
+      context: ..
+      args: { ROOT_DOMAIN: "${ROOT_DOMAIN:?}" }
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["127.0.0.1:${APP_PORT:-3100}:3000"]
+    environment:
+      DATABASE_URL: postgres://haccp:${POSTGRES_PASSWORD}@db:5432/haccp
+      ROOT_DOMAIN: ${ROOT_DOMAIN}
+      SESSION_SECRET: ${SESSION_SECRET:?}
+      SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:-}
+      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:-}
+
+volumes:
+  db:

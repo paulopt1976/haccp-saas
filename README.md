@@ -42,8 +42,19 @@ Em desenvolvimento os subdomínios de `localhost` resolvem sozinhos:
 
 Alterações ao esquema: editar `src/db/schema.ts`, depois `npm run db:generate` e `npm run db:migrate`.
 
-## Produção (a decidir)
+## Produção num VPS com nginx
 
-- DNS curinga `*.DOMINIO` e certificado SSL curinga.
-- Postgres alojado na UE.
-- `SESSION_SECRET` com 32+ caracteres.
+O VPS já tem nginx com outros sites, por isso a app corre em Docker (`deploy/docker-compose.yml`: Postgres + app) e escuta só em `127.0.0.1`. O nginx do VPS faz o HTTPS e encaminha para ela. A instalação só cria ficheiros próprios (`/etc/nginx/sites-available/haccp.conf` e `/etc/cron.d/haccp-certs`) e testa o nginx antes de recarregar.
+
+Certificados: um certificado Let's Encrypt cobre o domínio, o `admin` e todos os subdomínios de clientes. `deploy/sync-certs.sh` corre de 5 em 5 minutos, pergunta à app a lista de hosts (`/api/hosts`, só acessível localmente) e alarga o certificado quando aparece um cliente novo.
+
+1. **DNS:** dois registos A a apontar para o IP do VPS: `DOMINIO` e `*.DOMINIO`.
+2. No VPS, dentro do repositório: `bash deploy/install.sh`.
+3. Atualizar mais tarde: `bash deploy/update.sh`.
+4. Mudar de domínio: `bash deploy/mudar-dominio.sh novo-dominio.pt` (apaga o certificado e a configuração nginx do domínio antigo).
+
+Cópia de segurança da base de dados:
+
+```bash
+cd deploy && docker compose exec -T db pg_dump -U haccp haccp | gzip > backup-$(date +%F).sql.gz
+```

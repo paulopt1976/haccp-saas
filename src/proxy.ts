@@ -13,6 +13,12 @@ const ROOT = (process.env.ROOT_DOMAIN ?? "haccp.localhost:3000").toLowerCase();
 export function proxy(req: NextRequest) {
   const host = (req.headers.get("host") ?? "").toLowerCase();
   const url = req.nextUrl.clone();
+
+  // Pedido local do próprio VPS (curl 127.0.0.1) a pedir a lista de hosts para
+  // os certificados. O nginx passa sempre o host público, por isso de fora
+  // este caminho cai no prefixo do cliente e dá 404.
+  const publico = host === ROOT || host.endsWith(`.${ROOT}`);
+  if (!publico && url.pathname === "/api/hosts") return NextResponse.next();
   const path = url.pathname === "/" ? "" : url.pathname;
 
   let prefix: string;

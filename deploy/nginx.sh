@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Escreve a configuração nginx SÓ deste site (ficheiro próprio) e recarrega.
+# Não toca nos outros sites. Uso: deploy/nginx.sh [com-ssl]
+set -euo pipefail
+cd "$(dirname "$0")"; . ./.env
+PORT=${APP_PORT:-3100}
+CONF=/etc/nginx/sites-available/haccp.conf
+[ -d /etc/nginx/sites-available ] || CONF=/etc/nginx/conf.d/haccp.conf
+CERT=/etc/letsencrypt/live/haccp
+
+proxy_block() { cat <<EOT
+    client_max_body_size 10m;
+    location / {
+        proxy_pass http://127.0.0.1:$PORT;
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+EOT
+}
+
+{
+  echo "# Gerado por haccp-saas/deploy/nginx.sh — não editar à mão"
+  echo "server {"
+  echo "    listen 80;"
+  echo "    listen [::]:80;"
+  echo "    server_name $ROOT_DOMAIN *.$ROOT_DOMAIN;"
+  echo "    location /.well-known/acme-challenge/ { root /var/www/certbot; }"
+  if [ "${1:-}" = "com-ssl" ] && [ -f "$CERT/fullchain.pem" ]; then
+    echo "    location / { return 301 https://\$host\$request_uri; }"
+    echo "}"
+    echo "server {"
+    echo "    listen 443 ssl http2;"
+    echo "    listen [::]:443 ssl http2;"
+    echo "    server_name $ROOT_DOMAIN *.$ROOT_DOMAIN;"
+    echo "    ssl_certificate $CERT/fullchain.pem;"
+    echo "    ssl_certificate_key $CERT/privkey.pem;"
+    proxy_block
+  else
+    proxy_block
+  fi
+  echo "}"
+} > "$CONF.new"
+
+mkdir -p /var/www/certbot
+mv "$CONF.new" "$CONF"
+[ -d /etc/nginx/sites-enabled ] && ln -sf "$CONF" /etc/nginx/sites-enabled/haccp.conf
+if ! nginx -t 2>/tmp/haccp-nginx-test; then
+  cat /tmp/haccp-nginx-test
+  echo "ERRO na configuração nginx. A remover a do HACCP para não afetar os outros sites."
+  rm -f "$CONF" /etc/nginx/sites-enabled/haccp.conf
+  exit 1
+fi
+systemctl reload nginx

@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Instalação num VPS Ubuntu/Debian que já tem nginx e outros sites.
+# Correr como root, dentro da pasta do repositório: bash deploy/install.sh
+# Só cria ficheiros próprios (/etc/nginx/sites-available/haccp.conf,
+# /etc/cron.d/haccp-certs) e não mexe na configuração dos outros sites.
+set -euo pipefail
+cd "$(dirname "$0")"
+DIR=$(pwd)
+
+command -v nginx >/dev/null || { echo "nginx não encontrado."; exit 1; }
+command -v docker >/dev/null || { echo "A instalar Docker..."; curl -fsSL https://get.docker.com | sh; }
+command -v certbot >/dev/null || { echo "A instalar certbot..."; apt-get update -qq && apt-get install -y -qq certbot; }
+
+if [ ! -f .env ]; then
+  read -rp "Domínio principal [gestaosst.com]: " DOM; DOM=${DOM:-gestaosst.com}
+  PORT=3100
+  while ss -ltnH "sport = :$PORT" | grep -q .; do PORT=$((PORT+1)); done
+  read -rp "Email (certificados SSL e login do super admin): " EMAIL
+  while :; do
+    read -rsp "Palavra-passe do super admin (12+ caracteres): " PW; echo
+    [ ${#PW} -ge 12 ] && break; echo "Demasiado curta."
+  done
+  umask 077
+  cat > .env <<EOT
+ROOT_DOMAIN=$DOM
+APP_PORT=$PORT
+ACME_EMAIL=$EMAIL
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
+SESSION_SECRET=$(openssl rand -base64 48 | tr -d '\n')
+SUPERADMIN_EMAIL=$EMAIL
+SUPERADMIN_PASSWORD=$PW
+EOT
+  echo "Configuração guardada em deploy/.env (app na porta local $PORT)"
+fi
+. ./.env
+
+echo "1/4 A arrancar a base de dados e a app..."
+docker compose up -d --build
+for i in $(seq 1 30); do curl -fsS "http://127.0.0.1:$APP_PORT/api/hosts" >/dev/null 2>&1 && break; sleep 2; done
+
+echo "2/4 A criar o super admin..."
+if [ -n "${SUPERADMIN_PASSWORD:-}" ]; then
+  docker compose exec -T app npm run seed
+  sed -i 's/^SUPERADMIN_PASSWORD=.*/SUPERADMIN_PASSWORD=/' .env
+fi
+
+echo "3/4 A configurar o nginx (só o site HACCP)..."
+bash ./nginx.sh
+
+echo "4/4 A pedir o certificado SSL..."
+bash ./sync-certs.sh
+echo "*/5 * * * * root bash $DIR/sync-certs.sh >> /var/log/haccp-certs.log 2>&1" > /etc/cron.d/haccp-certs
+
+echo
+echo "Pronto: https://admin.$ROOT_DOMAIN"
