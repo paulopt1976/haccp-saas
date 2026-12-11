@@ -11,6 +11,7 @@ export function NavRestaurante({ rid, nome, gestor }: { rid: string; nome: strin
     { href: `${b}/rececao`, label: "Receção" },
     { href: `${b}/limpezas`, label: "Limpezas" },
     { href: `${b}/nc`, label: "Não conformidades" },
+    { href: `${b}/relatorios`, label: "Relatórios" },
     ...(gestor ? [{ href: `${b}/config`, label: "Configuração" }] : []),
   ];
   // usePathname devolve o caminho visível (sem o prefixo /t/sub)
