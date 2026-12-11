@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HACCP SaaS
 
-## Getting Started
+Software de registos HACCP para restauração, vendido como serviço a vários clientes.
 
-First, run the development server:
+## Modelo
+
+- **Super admin** (`admin.DOMINIO`): cria clientes, emite, renova e suspende licenças.
+- **Cliente** (`cliente.DOMINIO`): cada cliente tem o seu subdomínio e pode ter vários restaurantes.
+- **Licença**: uma por restaurante, com plano e validade. Com a licença suspensa ou expirada, os registos antigos continuam visíveis mas não se criam novos.
+- **Perfis no cliente**: gestor (configura, gere a equipa, fecha não conformidades) e equipa (faz os registos).
+
+Registos: temperaturas de frio, receção de mercadorias, plano de limpeza e não conformidades com ação corretiva.
+
+## Como funciona o subdomínio
+
+`src/proxy.ts` lê o host do pedido e reescreve o caminho:
+
+| Host | Rota interna |
+|---|---|
+| `DOMINIO` | `/site/...` |
+| `admin.DOMINIO` | `/admin/...` |
+| `cliente.DOMINIO` | `/t/cliente/...` |
+
+O domínio vem da variável `ROOT_DOMAIN`, por isso muda-se sem alterar código. A sessão fica presa ao subdomínio onde se fez login, e cada consulta filtra pelo cliente e restaurante do utilizador.
+
+## Desenvolvimento
+
+Precisa de Node 22+ e Postgres.
 
 ```bash
+cp .env.example .env        # preencher DATABASE_URL, SESSION_SECRET e o super admin
+npm install
+npm run db:migrate
+npm run seed -- --demo      # super admin + cliente "demo"
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Em desenvolvimento os subdomínios de `localhost` resolvem sozinhos:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- http://admin.haccp.localhost:3000 (super admin)
+- http://demo.haccp.localhost:3000 (`gestor@demo.pt` ou `equipa@demo.pt`, palavra-passe `demo12345`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Alterações ao esquema: editar `src/db/schema.ts`, depois `npm run db:generate` e `npm run db:migrate`.
 
-## Learn More
+## Produção (a decidir)
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- DNS curinga `*.DOMINIO` e certificado SSL curinga.
+- Postgres alojado na UE.
+- `SESSION_SECRET` com 32+ caracteres.

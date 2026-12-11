@@ -1,49 +1,41 @@
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-html {
-  height: 100%;
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
-}
+:root{--bg:#f6f7f5;--card:#fff;--ink:#1d2421;--mute:#66706b;--line:#dfe3e0;--ok:#1f7a4d;--okbg:#e5f3ea;--bad:#b3261e;--badbg:#fbe9e7;--warn:#8a5a00;--warnbg:#fff4dc;--acc:#1f5f7a}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--acc)}
+header.top{background:var(--acc);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header.top h1{font-size:18px;margin:0;font-weight:600}
+header.top a{color:#fff}
+header.top .url{background:rgba(255,255,255,.15);padding:3px 10px;border-radius:999px;font-size:13px;font-family:ui-monospace,monospace}
+header.top .right{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:14px}
+header.top button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}
+nav.tabs{display:flex;gap:4px;padding:8px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+nav.tabs a{text-decoration:none;padding:10px 12px;border-radius:8px;color:var(--mute);white-space:nowrap}
+nav.tabs a.on{background:var(--acc);color:#fff}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+input,select,textarea{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.sec{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.ok{background:var(--okbg);color:var(--ok)}.bad{background:var(--badbg);color:var(--bad)}.warn{background:var(--warnbg);color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat b{display:block;font-size:28px}.stat span{color:var(--mute);font-size:13px}
+.note{font-size:13px;color:var(--mute)}
+.alert{border-radius:10px;padding:12px;margin-bottom:16px;font-weight:600}
+.alert.bad{border:1px solid #f1c3bd}.alert.warn{border:1px solid #f0d9a5}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item .t{flex:1}.item small{color:var(--mute)}
+.empty{color:var(--mute);padding:12px 0}
+.login{max-width:380px;margin:60px auto}
+.login form{display:flex;flex-direction:column;gap:12px}
+code{font-family:ui-monospace,monospace;font-size:.92em}
+@media print{nav,header .right,form,.noprint{display:none!important}body{background:#fff}}
