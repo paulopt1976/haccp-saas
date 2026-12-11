@@ -44,7 +44,7 @@ Alterações ao esquema: editar `src/db/schema.ts`, depois `npm run db:generate`
 
 ## Produção num VPS com nginx
 
-O VPS já tem nginx com outros sites, por isso a app corre em Docker (`deploy/docker-compose.yml`: Postgres + app) e escuta só em `127.0.0.1`. O nginx do VPS faz o HTTPS e encaminha para ela. A instalação só cria ficheiros próprios (`/etc/nginx/sites-available/haccp.conf` e `/etc/cron.d/haccp-certs`) e testa o nginx antes de recarregar.
+O VPS já tem nginx com outros sites, por isso a app corre em Docker (`deploy/docker-compose.yml`: Postgres + app) e escuta só em `127.0.0.1`. O nginx do VPS faz o HTTPS e encaminha para ela. A instalação só cria ficheiros próprios (`haccp.conf` na pasta de sites do nginx, incluindo a do aaPanel em `/www/server/panel/vhost/nginx/`, e `/etc/cron.d/haccp-certs`) e testa o nginx antes de recarregar.
 
 Certificados: um certificado Let's Encrypt cobre o domínio, o `admin` e todos os subdomínios de clientes. `deploy/sync-certs.sh` corre de 5 em 5 minutos, pergunta à app a lista de hosts (`/api/hosts`, só acessível localmente) e alarga o certificado quando aparece um cliente novo.
 
