@@ -15,6 +15,10 @@ CERT=/etc/letsencrypt/live/haccp
 
 proxy_block() { cat <<EOT
     client_max_body_size 10m;
+    # Painéis como o aaPanel ligam o proxy_cache para todos os sites. A chave
+    # da cache não inclui o host, por isso um subdomínio receberia a página
+    # de outro (ex.: admin a mostrar a página pública). Esta app não usa cache.
+    proxy_cache off;
     location / {
         proxy_pass http://127.0.0.1:$PORT;
         proxy_http_version 1.1;
