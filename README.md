@@ -42,14 +42,15 @@ Em desenvolvimento os subdomínios de `localhost` resolvem sozinhos:
 
 Alterações ao esquema: editar `src/db/schema.ts`, depois `npm run db:generate` e `npm run db:migrate`.
 
-## Produção num VPS
+## Produção num VPS com nginx
 
-Tudo corre em Docker (`deploy/docker-compose.yml`): Postgres, a app e o Caddy, que obtém sozinho um certificado SSL para cada subdomínio na primeira visita. Antes de pedir o certificado, o Caddy pergunta à app (`/api/tls-check`) se o cliente existe.
+O VPS já tem nginx com outros sites, por isso a app corre em Docker (`deploy/docker-compose.yml`: Postgres + app) e escuta só em `127.0.0.1`. O nginx do VPS faz o HTTPS e encaminha para ela. A instalação só cria ficheiros próprios (`/etc/nginx/sites-available/haccp.conf` e `/etc/cron.d/haccp-certs`) e testa o nginx antes de recarregar.
+
+Certificados: um certificado Let's Encrypt cobre o domínio, o `admin` e todos os subdomínios de clientes. `deploy/sync-certs.sh` corre de 5 em 5 minutos, pergunta à app a lista de hosts (`/api/hosts`, só acessível localmente) e alarga o certificado quando aparece um cliente novo.
 
 1. **DNS:** dois registos A a apontar para o IP do VPS: `DOMINIO` e `*.DOMINIO`.
-2. **Portas 80 e 443** livres no VPS (sem nginx/apache a ocupá-las).
-3. No VPS, dentro do repositório: `bash deploy/install.sh` (instala o Docker, pede o email e a palavra-passe do super admin, gera os segredos e arranca).
-4. Atualizar mais tarde: `bash deploy/update.sh`.
+2. No VPS, dentro do repositório: `bash deploy/install.sh`.
+3. Atualizar mais tarde: `bash deploy/update.sh`.
 
 Cópia de segurança da base de dados:
 

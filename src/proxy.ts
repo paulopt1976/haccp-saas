@@ -14,10 +14,11 @@ export function proxy(req: NextRequest) {
   const host = (req.headers.get("host") ?? "").toLowerCase();
   const url = req.nextUrl.clone();
 
-  // Pedido interno do Caddy (rede Docker, Host "app:3000") a perguntar se
-  // pode emitir certificado. Pelos hosts públicos este caminho nunca chega cá.
+  // Pedido local do próprio VPS (curl 127.0.0.1) a pedir a lista de hosts para
+  // os certificados. O nginx passa sempre o host público, por isso de fora
+  // este caminho cai no prefixo do cliente e dá 404.
   const publico = host === ROOT || host.endsWith(`.${ROOT}`);
-  if (!publico && url.pathname === "/api/tls-check") return NextResponse.next();
+  if (!publico && url.pathname === "/api/hosts") return NextResponse.next();
   const path = url.pathname === "/" ? "" : url.pathname;
 
   let prefix: string;

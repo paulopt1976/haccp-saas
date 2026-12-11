@@ -1,24 +1,21 @@
 #!/usr/bin/env bash
-# Instalação no VPS (Ubuntu/Debian). Correr como root, dentro da pasta do repositório:
-#   bash deploy/install.sh
+# Instalação num VPS Ubuntu/Debian que já tem nginx e outros sites.
+# Correr como root, dentro da pasta do repositório: bash deploy/install.sh
+# Só cria ficheiros próprios (/etc/nginx/sites-available/haccp.conf,
+# /etc/cron.d/haccp-certs) e não mexe na configuração dos outros sites.
 set -euo pipefail
 cd "$(dirname "$0")"
+DIR=$(pwd)
 
-if ! command -v docker >/dev/null; then
-  echo "A instalar Docker..."
-  curl -fsSL https://get.docker.com | sh
-fi
-
-for p in 80 443; do
-  if ss -ltnH "sport = :$p" | grep -q .; then
-    echo "ATENÇÃO: a porta $p já está ocupada por outro serviço:"; ss -ltnp "sport = :$p"
-    echo "Pare esse serviço (ex.: systemctl stop nginx apache2) ou fale comigo antes de continuar."; exit 1
-  fi
-done
+command -v nginx >/dev/null || { echo "nginx não encontrado."; exit 1; }
+command -v docker >/dev/null || { echo "A instalar Docker..."; curl -fsSL https://get.docker.com | sh; }
+command -v certbot >/dev/null || { echo "A instalar certbot..."; apt-get update -qq && apt-get install -y -qq certbot; }
 
 if [ ! -f .env ]; then
   read -rp "Domínio principal [haccp.paulomartins.vip]: " DOM; DOM=${DOM:-haccp.paulomartins.vip}
-  read -rp "Email para os certificados SSL e login do super admin: " EMAIL
+  PORT=3100
+  while ss -ltnH "sport = :$PORT" | grep -q .; do PORT=$((PORT+1)); done
+  read -rp "Email (certificados SSL e login do super admin): " EMAIL
   while :; do
     read -rsp "Palavra-passe do super admin (12+ caracteres): " PW; echo
     [ ${#PW} -ge 12 ] && break; echo "Demasiado curta."
@@ -26,21 +23,33 @@ if [ ! -f .env ]; then
   umask 077
   cat > .env <<EOT
 ROOT_DOMAIN=$DOM
+APP_PORT=$PORT
 ACME_EMAIL=$EMAIL
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
 SESSION_SECRET=$(openssl rand -base64 48 | tr -d '\n')
 SUPERADMIN_EMAIL=$EMAIL
 SUPERADMIN_PASSWORD=$PW
 EOT
-  echo "Configuração guardada em deploy/.env"
+  echo "Configuração guardada em deploy/.env (app na porta local $PORT)"
+fi
+. ./.env
+
+echo "1/4 A arrancar a base de dados e a app..."
+docker compose up -d --build
+for i in $(seq 1 30); do curl -fsS "http://127.0.0.1:$APP_PORT/api/hosts" >/dev/null 2>&1 && break; sleep 2; done
+
+echo "2/4 A criar o super admin..."
+if [ -n "${SUPERADMIN_PASSWORD:-}" ]; then
+  docker compose exec -T app npm run seed
+  sed -i 's/^SUPERADMIN_PASSWORD=.*/SUPERADMIN_PASSWORD=/' .env
 fi
 
-docker compose up -d --build
-echo "A criar o super admin..."
-docker compose exec -T app npm run seed
-# A palavra-passe já não é precisa depois de criado o utilizador
-sed -i 's/^SUPERADMIN_PASSWORD=.*/SUPERADMIN_PASSWORD=/' .env
+echo "3/4 A configurar o nginx (só o site HACCP)..."
+bash ./nginx.sh
 
-. ./.env
+echo "4/4 A pedir o certificado SSL..."
+bash ./sync-certs.sh
+echo "*/5 * * * * root bash $DIR/sync-certs.sh >> /var/log/haccp-certs.log 2>&1" > /etc/cron.d/haccp-certs
+
 echo
-echo "Pronto. Abra https://admin.$ROOT_DOMAIN (o primeiro acesso demora alguns segundos a obter o certificado)."
+echo "Pronto: https://admin.$ROOT_DOMAIN"
