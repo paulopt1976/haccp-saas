@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Escreve a configuração nginx SÓ deste site (ficheiro próprio) e recarrega.
-# Não toca nos outros sites. Uso: deploy/nginx.sh [com-ssl]
+# Não toca nos outros sites. Se o certificado já existir, inclui o HTTPS.
+# Uso: deploy/nginx.sh
 set -euo pipefail
 cd "$(dirname "$0")"; . ./.env
 PORT=${APP_PORT:-3100}
@@ -34,7 +35,7 @@ EOT
   echo "    listen [::]:80;"
   echo "    server_name $ROOT_DOMAIN *.$ROOT_DOMAIN;"
   echo "    location /.well-known/acme-challenge/ { root /var/www/certbot; }"
-  if [ "${1:-}" = "com-ssl" ] && [ -f "$CERT/fullchain.pem" ]; then
+  if [ -f "$CERT/fullchain.pem" ]; then
     echo "    location / { return 301 https://\$host\$request_uri; }"
     echo "}"
     echo "server {"
