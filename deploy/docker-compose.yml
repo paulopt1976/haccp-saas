@@ -1,5 +1,8 @@
 # Produção num VPS que já tem nginx: Postgres + app.
+# Nome fixo: contentores e volumes ficam "haccp-*", sem chocar com outros projetos do VPS.
 # A app só escuta em 127.0.0.1; o nginx do VPS faz o HTTPS e encaminha para ela.
+name: haccp
+
 services:
   db:
     image: postgres:16-alpine
