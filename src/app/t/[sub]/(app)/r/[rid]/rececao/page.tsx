@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { db, rececoes, utilizadores } from "@/db";
 import { exigirRestaurante } from "@/lib/auth";
 import { Tabela, fmt } from "@/components/ui";
+import { FormRegisto } from "@/components/form-registo";
 import { registarRececao } from "../actions";
 
 type P = { params: Promise<{ sub: string; rid: string }> };
@@ -19,7 +20,7 @@ export default async function Rececao({ params }: P) {
         <div className="card">
           <h2>Receção de mercadorias</h2>
           <p className="note">Limites: refrigerados até 5 °C; congelados até -15 °C. Fora disto, cria-se uma não conformidade.</p>
-          <form action={registarRececao.bind(null, sub, rid)} className="grid">
+          <FormRegisto acao={registarRececao.bind(null, sub, rid)} rid={rid} tipo="rececao" className="grid">
             <label>Fornecedor<input name="fornecedor" list="forn" required /></label>
             <datalist id="forn">{fornecedores.map((f) => <option key={f} value={f} />)}</datalist>
             <label>Produto<input name="produto" required /></label>
@@ -31,7 +32,7 @@ export default async function Rececao({ params }: P) {
             <label>Higiene do transporte<select name="transporte"><option value="ok">Conforme</option><option value="nok">Não conforme</option></select></label>
             <label>Decisão<select name="decisao"><option value="aceite">Aceite</option><option value="rejeitado">Rejeitado</option><option value="condicional">Aceite c/ reserva</option></select></label>
             <button className="btn">Guardar</button>
-          </form>
+          </FormRegisto>
         </div>
       )}
       <div className="card">

@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { db, naoConformidades } from "@/db";
 import { exigirRestaurante } from "@/lib/auth";
 import { Tabela, fmt } from "@/components/ui";
+import { FormRegisto } from "@/components/form-registo";
 import { registarNC, fecharNC } from "../actions";
 
 type P = { params: Promise<{ sub: string; rid: string }> };
@@ -16,12 +17,12 @@ export default async function NCs({ params }: P) {
       {ativa && (
         <div className="card">
           <h2>Registar não conformidade</h2>
-          <form action={registarNC.bind(null, sub, rid)} className="grid">
+          <FormRegisto acao={registarNC.bind(null, sub, rid)} rid={rid} tipo="nc" className="grid">
             <label>Origem<select name="origem"><option>Temperatura</option><option>Receção</option><option>Limpeza</option><option>Pragas</option><option>Higiene pessoal</option><option>Outra</option></select></label>
             <label style={{ gridColumn: "span 2" }}>Descrição<input name="descricao" required /></label>
             <label style={{ gridColumn: "span 2" }}>Ação corretiva imediata<input name="acaoCorretiva" /></label>
             <button className="btn">Guardar</button>
-          </form>
+          </FormRegisto>
         </div>
       )}
       <div className="card">

@@ -3,6 +3,7 @@ import { db, registosLimpeza, tarefasLimpeza, utilizadores } from "@/db";
 import { exigirRestaurante } from "@/lib/auth";
 import { estadoLimpezas } from "@/lib/consultas";
 import { Tabela, Tag, fmt } from "@/components/ui";
+import { FormRegisto } from "@/components/form-registo";
 import { registarLimpeza } from "../actions";
 
 type P = { params: Promise<{ sub: string; rid: string }> };
@@ -25,8 +26,14 @@ export default async function Limpezas({ params }: P) {
             <span className="t">{t.area}<br /><small>{t.frequencia === "diaria" ? "Diária" : "Semanal"}{t.produto ? ` · ${t.produto}` : ""}</small></span>
             {feito ? <><Tag ok={feito.r.feita} sim="Feita" nao="Não feita" /><small>{fmt(feito.r.criadoEm)} · {feito.nome ?? "—"}</small></>
               : ativa && <>
-                <form action={registarLimpeza.bind(null, sub, rid, t.id, true)}><button className="btn sm">Feita</button></form>
-                <form action={registarLimpeza.bind(null, sub, rid, t.id, false)}><button className="btn sec sm">Não feita</button></form>
+                <FormRegisto acao={registarLimpeza.bind(null, sub, rid)} rid={rid} tipo="limpeza">
+                  <input type="hidden" name="tarefaId" value={t.id} /><input type="hidden" name="feita" value="1" />
+                  <button className="btn sm">Feita</button>
+                </FormRegisto>
+                <FormRegisto acao={registarLimpeza.bind(null, sub, rid)} rid={rid} tipo="limpeza">
+                  <input type="hidden" name="tarefaId" value={t.id} /><input type="hidden" name="feita" value="0" />
+                  <button className="btn sec sm">Não feita</button>
+                </FormRegisto>
               </>}
           </div>
         ))}

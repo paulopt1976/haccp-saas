@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { and, asc, eq, isNotNull, isNull, or } from "drizzle-orm";
 import { db, utilizadores, restaurantes } from "@/db";
 import { Login } from "@/components/login";
+import { LimparPaginasGuardadas } from "@/components/estado-rede";
 import { clientePorSubdominio } from "@/lib/auth";
 import { lerTablet } from "@/lib/session";
 import { entrarComPin } from "@/lib/login-actions";
@@ -24,6 +25,7 @@ export default async function Page({ params, searchParams }: {
     .orderBy(asc(utilizadores.nome));
   return (
     <main className="login">
+      <LimparPaginasGuardadas />
       <div className="card">
         <h2>{r.nome}</h2>
         {erro === "bloqueado" && <div className="alert bad">Demasiadas tentativas falhadas. Espere 15 minutos.</div>}

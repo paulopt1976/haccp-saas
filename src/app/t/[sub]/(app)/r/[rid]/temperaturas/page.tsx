@@ -3,6 +3,7 @@ import { db, registosTemperatura, equipamentos, utilizadores } from "@/db";
 import { exigirRestaurante } from "@/lib/auth";
 import { equipamentosAtivos } from "@/lib/consultas";
 import { Tabela, Tag, fmt } from "@/components/ui";
+import { FormRegisto } from "@/components/form-registo";
 import { registarTemperatura } from "../actions";
 
 type P = { params: Promise<{ sub: string; rid: string }>; searchParams: Promise<{ eq?: string; m?: string }> };
@@ -23,7 +24,7 @@ export default async function Temperaturas({ params, searchParams }: P) {
         <div className="card">
           <h2>Registar temperatura de equipamento de frio</h2>
           {eqs.length === 0 ? <div className="empty">Não há equipamentos. O gestor adiciona-os em Configuração.</div> : (
-            <form action={registarTemperatura.bind(null, sub, rid)} className="grid">
+            <FormRegisto acao={registarTemperatura.bind(null, sub, rid)} rid={rid} tipo="temperatura" className="grid">
               <label>Equipamento<select name="equipamentoId" defaultValue={eqSel} required>
                 {eqs.map((e) => <option key={e.id} value={e.id}>{e.nome} ({e.tMin} a {e.tMax} °C)</option>)}
               </select></label>
@@ -32,7 +33,7 @@ export default async function Temperaturas({ params, searchParams }: P) {
               <label>Observações<input name="observacoes" /></label>
               <label style={{ gridColumn: "1 / -1" }}>Ação corretiva (preencher se estiver fora do limite)<input name="acaoCorretiva" placeholder="Ex.: porta fechada, nova medição em 30 min" /></label>
               <button className="btn">Guardar</button>
-            </form>
+            </FormRegisto>
           )}
         </div>
       )}

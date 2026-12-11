@@ -39,3 +39,4 @@ th{color:var(--mute);font-weight:500;font-size:12px;text-transform:uppercase;let
 .login form{display:flex;flex-direction:column;gap:12px}
 code{font-family:ui-monospace,monospace;font-size:.92em}
 @media print{nav,header .right,form,.noprint{display:none!important}body{background:#fff}}
+.alert.ok{background:var(--okbg);color:var(--ok);border:1px solid #bfe0cb}
