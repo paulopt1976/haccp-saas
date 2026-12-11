@@ -13,6 +13,11 @@ const ROOT = (process.env.ROOT_DOMAIN ?? "haccp.localhost:3000").toLowerCase();
 export function proxy(req: NextRequest) {
   const host = (req.headers.get("host") ?? "").toLowerCase();
   const url = req.nextUrl.clone();
+
+  // Pedido interno do Caddy (rede Docker, Host "app:3000") a perguntar se
+  // pode emitir certificado. Pelos hosts públicos este caminho nunca chega cá.
+  const publico = host === ROOT || host.endsWith(`.${ROOT}`);
+  if (!publico && url.pathname === "/api/tls-check") return NextResponse.next();
   const path = url.pathname === "/" ? "" : url.pathname;
 
   let prefix: string;

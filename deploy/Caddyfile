@@ -1,0 +1,16 @@
+{
+	email {$ACME_EMAIL}
+	# Pede o certificado de cada subdomínio na primeira visita,
+	# só se a app disser que esse cliente existe.
+	on_demand_tls {
+		ask http://app:3000/api/tls-check
+	}
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	encode zstd gzip
+	reverse_proxy app:3000
+}

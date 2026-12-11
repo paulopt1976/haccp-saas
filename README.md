@@ -42,8 +42,17 @@ Em desenvolvimento os subdomínios de `localhost` resolvem sozinhos:
 
 Alterações ao esquema: editar `src/db/schema.ts`, depois `npm run db:generate` e `npm run db:migrate`.
 
-## Produção (a decidir)
+## Produção num VPS
 
-- DNS curinga `*.DOMINIO` e certificado SSL curinga.
-- Postgres alojado na UE.
-- `SESSION_SECRET` com 32+ caracteres.
+Tudo corre em Docker (`deploy/docker-compose.yml`): Postgres, a app e o Caddy, que obtém sozinho um certificado SSL para cada subdomínio na primeira visita. Antes de pedir o certificado, o Caddy pergunta à app (`/api/tls-check`) se o cliente existe.
+
+1. **DNS:** dois registos A a apontar para o IP do VPS: `DOMINIO` e `*.DOMINIO`.
+2. **Portas 80 e 443** livres no VPS (sem nginx/apache a ocupá-las).
+3. No VPS, dentro do repositório: `bash deploy/install.sh` (instala o Docker, pede o email e a palavra-passe do super admin, gera os segredos e arranca).
+4. Atualizar mais tarde: `bash deploy/update.sh`.
+
+Cópia de segurança da base de dados:
+
+```bash
+cd deploy && docker compose exec -T db pg_dump -U haccp haccp | gzip > backup-$(date +%F).sql.gz
+```
