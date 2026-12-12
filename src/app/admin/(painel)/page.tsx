@@ -1,15 +1,18 @@
-import { asc } from "drizzle-orm";
-import { db, clientes, restaurantes } from "@/db";
+import { asc, desc } from "drizzle-orm";
+import { db, clientes, restaurantes, pedidosAdesao } from "@/db";
 import { licencaValida } from "@/lib/auth";
 import { siteUrl } from "@/lib/config";
 import { Stat, Tabela } from "@/components/ui";
-import { criarCliente, criarRestaurante, definirEstado, renovar } from "./actions";
+import { criarCliente, criarRestaurante, definirEstado, renovar, marcarPedido } from "./actions";
+import { fmt } from "@/lib/dates";
 import { hoje } from "@/lib/dates";
 
 export default async function Admin() {
   const cs = await db.select().from(clientes).orderBy(asc(clientes.nome));
   const rs = await db.select().from(restaurantes).orderBy(asc(restaurantes.nome));
   const ativas = rs.filter(licencaValida).length;
+  const pedidos = await db.select().from(pedidosAdesao).orderBy(asc(pedidosAdesao.tratado), desc(pedidosAdesao.criadoEm)).limit(100);
+  const novos = pedidos.filter((p) => !p.tratado).length;
 
   return (
     <>
@@ -18,6 +21,22 @@ export default async function Admin() {
         <Stat n={rs.length} label="licenças (restaurantes)" />
         <Stat n={ativas} label="ativas" tone="ok" />
         <Stat n={rs.length - ativas} label="suspensas ou expiradas" tone={rs.length - ativas ? "bad" : "ok"} />
+      </div>
+
+      <div className="card">
+        <h2>Pedidos de adesão do site {novos > 0 && <span className="tag warn">{novos} por tratar</span>}</h2>
+        <Tabela rows={pedidos} vazio="Ainda não há pedidos." cols={[
+          ["Data", (p) => fmt(p.criadoEm)],
+          ["Plano", (p) => p.plano],
+          ["Contacto", (p) => <>{p.nome} · {p.empresa}<br /><small className="note">{p.email}{p.telefone ? ` · ${p.telefone}` : ""}</small></>],
+          ["Rest.", (p) => p.restaurantes ?? "—"],
+          ["Mensagem", (p) => p.mensagem ?? ""],
+          ["Estado", (p) => (
+            <form action={marcarPedido.bind(null, p.id, !p.tratado)}>
+              <button className={`btn sm${p.tratado ? " sec" : ""}`}>{p.tratado ? "Reabrir" : "Marcar tratado"}</button>
+            </form>
+          )],
+        ]} />
       </div>
 
       <div className="card">
@@ -72,7 +91,7 @@ export default async function Admin() {
         <form action={criarRestaurante} className="grid">
           <label>Cliente<select name="clienteId" required>{cs.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></label>
           <label>Nome do restaurante<input name="nome" required /></label>
-          <label>Plano<select name="plano"><option>Base</option><option>Pro</option></select></label>
+          <label>Plano<select name="plano"><option>Essencial</option><option>Grupo</option><option>Ilimitado</option></select></label>
           <label>Válida até<input name="validade" type="date" required /></label>
           <button className="btn">Emitir licença</button>
         </form>

@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
-import { db, clientes, restaurantes, utilizadores } from "@/db";
+import { db, clientes, restaurantes, utilizadores, pedidosAdesao } from "@/db";
 import { exigirSuperAdmin } from "@/lib/auth";
 import { RESERVED, SUBDOMAIN_RE } from "@/lib/config";
 import { hashPassword } from "@/lib/password";
@@ -53,4 +53,10 @@ export async function renovar(id: string) {
   d.setUTCFullYear(d.getUTCFullYear() + 1);
   await db.update(restaurantes).set({ licencaValidade: d.toISOString().slice(0, 10), licencaEstado: "ativa" }).where(eq(restaurantes.id, id));
   revalidatePath("/admin");
+}
+
+export async function marcarPedido(id: string, tratado: boolean) {
+  await exigirSuperAdmin();
+  await db.update(pedidosAdesao).set({ tratado }).where(eq(pedidosAdesao.id, id));
+  revalidatePath("/");
 }

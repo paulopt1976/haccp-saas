@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, timestamp, real, boolean, date, index } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, timestamp, real, boolean, date, index, integer } from "drizzle-orm/pg-core";
 
 const id = () => uuid("id").primaryKey().defaultRandom();
 const criadoEm = () => timestamp("criado_em", { withTimezone: true }).notNull().defaultNow();
@@ -124,3 +124,17 @@ export const tentativasLogin = pgTable("tentativas_login", {
   chave: text("chave").notNull(),
   criadoEm: criadoEm(),
 }, (t) => [index("tentativas_chave_data_idx").on(t.chave, t.criadoEm)]);
+
+/** Pedidos de adesão vindos do site público (um dos 3 planos). */
+export const pedidosAdesao = pgTable("pedidos_adesao", {
+  id: id(),
+  plano: text("plano").notNull(),
+  nome: text("nome").notNull(),
+  empresa: text("empresa").notNull(),
+  email: text("email").notNull(),
+  telefone: text("telefone"),
+  restaurantes: integer("restaurantes"),
+  mensagem: text("mensagem"),
+  tratado: boolean("tratado").notNull().default(false),
+  criadoEm: criadoEm(),
+});
