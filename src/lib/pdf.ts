@@ -2,6 +2,8 @@ import "server-only";
 import PDFDocument from "pdfkit";
 import { TIPOS, NOMES, dados, type Periodo, type Tabela } from "./relatorios";
 import { fmt } from "./dates";
+import path from "node:path";
+import fs from "node:fs";
 
 // Larguras relativas das colunas de cada tabela.
 const PESOS: Record<string, number[]> = {
@@ -11,7 +13,7 @@ const PESOS: Record<string, number[]> = {
   "nao-conformidades": [1.1, 1, 2.2, 1.8, 1.5, 0.7, 1, 1, 1.1],
 };
 
-const COR = "#1d6b4f";
+const COR = "#142f4d"; // azul-marinho do logótipo
 const CINZA = "#666";
 
 export async function relatorioPDF(o: { cliente: string; restaurante: string; periodo: Periodo; rid: string }) {
@@ -28,6 +30,8 @@ export async function relatorioPDF(o: { cliente: string; restaurante: string; pe
   const baixo = () => doc.page.height - doc.page.margins.bottom - 14;
 
   // Capa / resumo
+  const logo = path.join(process.cwd(), "public", "logo.png");
+  if (fs.existsSync(logo)) doc.image(logo, L + W - 110, 30, { width: 110 });
   doc.fillColor(COR).font("Helvetica-Bold").fontSize(20).text("Relatório de autocontrolo HACCP", L, 40);
   doc.moveDown(0.3).fillColor("#000").font("Helvetica").fontSize(12)
     .text(`${o.cliente} · ${o.restaurante}`)
@@ -70,7 +74,7 @@ export async function relatorioPDF(o: { cliente: string; restaurante: string; pe
       doc.font(cab ? "Helvetica-Bold" : "Helvetica").fontSize(8); // o cabeçalho repetido muda a fonte
       const y = doc.y;
       if (cab) doc.rect(L, y, W, h).fill(COR);
-      else if (zebra) doc.rect(L, y, W, h).fill("#f2f6f4");
+      else if (zebra) doc.rect(L, y, W, h).fill("#eef3f6");
       const mau = !cab && txt.some((c) => c === "Não conforme" || c === "rejeitado" || c === "Não feita" || c === "Aberta");
       let x = L;
       txt.forEach((c, i) => {

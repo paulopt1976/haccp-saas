@@ -1,9 +1,10 @@
 import { ROOT_DOMAIN } from "@/lib/config";
 import { PLANOS, INCLUIDO } from "./planos";
-import { pedirAdesao } from "./actions";
+import { pedirAdesao, irParaArea } from "./actions";
+import { Marca, LogoCompleto } from "@/components/marca";
 import "./site.css";
 
-type P = { searchParams: Promise<{ plano?: string; enviado?: string; erro?: string }> };
+type P = { searchParams: Promise<{ plano?: string; enviado?: string; erro?: string; area?: string; e?: string }> };
 
 const ERROS: Record<string, string> = {
   "1": "Preencha nome, empresa e plano.",
@@ -12,18 +13,18 @@ const ERROS: Record<string, string> = {
 };
 
 export default async function Site({ searchParams }: P) {
-  const { plano, enviado, erro } = await searchParams;
+  const { plano, enviado, erro, area, e } = await searchParams;
   const escolhido = PLANOS.find((p) => p.id === plano)?.id ?? "grupo";
   return (
     <div className="site">
       <header className="s-top">
-        <b className="s-marca">GestãoSST <span>HACCP</span></b>
-        <nav><a href="#planos">Planos</a><a href="#aderir">Aderir</a><a href="#entrar">Entrar</a></nav>
+        <a href="/" className="s-logo"><Marca tamanho={40} /></a>
+        <nav><a href="#planos">Planos</a><a href="#aderir">Aderir</a><a href="#entrar" className="s-area">Área de cliente</a></nav>
       </header>
 
       <section className="s-hero">
         <div>
-          <h1>Os registos HACCP da cozinha, sem papel.</h1>
+          <h1>Os registos HACCP da cozinha, <em>sem papel.</em></h1>
           <p>Temperaturas, receção de mercadorias, limpezas e não conformidades registadas no tablet em segundos.
             Na inspeção, entrega o relatório em PDF.</p>
           <div className="s-cta">
@@ -31,9 +32,7 @@ export default async function Site({ searchParams }: P) {
             <a className="s-btn s-sec" href="#aderir">Pedir adesão</a>
           </div>
         </div>
-        <ul className="s-lista">
-          {INCLUIDO.slice(0, 4).map((x) => <li key={x}>{x}</li>)}
-        </ul>
+        <div className="s-hero-logo"><LogoCompleto largura={340} /></div>
       </section>
 
       <section id="planos" className="s-sec-bloco">
@@ -86,8 +85,16 @@ export default async function Site({ searchParams }: P) {
       </section>
 
       <section id="entrar" className="s-sec-bloco s-entrar">
-        <h2>Já é cliente?</h2>
-        <p>Entre pelo endereço da sua empresa: <code>empresa.{ROOT_DOMAIN}</code></p>
+        <h2>Área de cliente</h2>
+        <p className="s-sub">Já é cliente? Indique o endereço da sua empresa para entrar.</p>
+        <form action={irParaArea} className="s-area-form">
+          {area === "naoencontrada" && <div className="s-erro">Não encontrámos a empresa «{e}». Confirme o endereço que recebeu ao aderir.</div>}
+          <div className="s-endereco">
+            <input name="empresa" required placeholder="a-sua-empresa" autoComplete="organization" aria-label="Endereço da empresa" />
+            <span>.{ROOT_DOMAIN}</span>
+          </div>
+          <button className="s-btn s-verde">Entrar</button>
+        </form>
       </section>
 
       <footer className="s-rodape">© {new Date().getFullYear()} GestãoSST · {ROOT_DOMAIN}</footer>
