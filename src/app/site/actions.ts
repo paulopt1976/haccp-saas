@@ -4,6 +4,8 @@ import { db, pedidosAdesao } from "@/db";
 import { txt, obrigatorio } from "@/lib/forms";
 import { bloqueado, ipCliente, registarFalha } from "@/lib/rate-limit";
 import { PLANOS } from "./planos";
+import { clientePorSubdominio } from "@/lib/auth";
+import { RESERVED, SUBDOMAIN_RE, siteUrl } from "@/lib/config";
 
 /** Pedido de adesão do site público. Fica na lista do super admin. */
 export async function pedirAdesao(form: FormData) {
@@ -25,4 +27,13 @@ export async function pedirAdesao(form: FormData) {
   });
   await registarFalha([chave]); // conta pedidos por IP (máx. 5 em 15 min)
   redirect("/?enviado=1#aderir");
+}
+
+/** "Área de cliente": leva ao ecrã de entrada da empresa indicada. */
+export async function irParaArea(form: FormData) {
+  const sub = txt(form, "empresa", 63).toLowerCase().replace(/^https?:\/\//, "").split(".")[0];
+  if (!SUBDOMAIN_RE.test(sub) || RESERVED.has(sub) || !(await clientePorSubdominio(sub))) {
+    redirect(`/?area=naoencontrada&e=${encodeURIComponent(sub)}#entrar`);
+  }
+  redirect(siteUrl(sub, "/login"));
 }

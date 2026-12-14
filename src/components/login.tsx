@@ -1,10 +1,12 @@
 import { LimparPaginasGuardadas } from "./estado-rede";
 import { entrar } from "@/lib/login-actions";
+import { LogoCompleto } from "./marca";
 
 export function Login({ area, titulo, erro }: { area: string; titulo: string; erro?: string }) {
   return (
     <main className="login">
       <LimparPaginasGuardadas />
+      <LogoCompleto />
       <div className="card">
         <h2>{titulo}</h2>
         {erro === "bloqueado"

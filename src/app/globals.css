@@ -1,13 +1,14 @@
-:root{--bg:#f6f7f5;--card:#fff;--ink:#1d2421;--mute:#66706b;--line:#dfe3e0;--ok:#1f7a4d;--okbg:#e5f3ea;--bad:#b3261e;--badbg:#fbe9e7;--warn:#8a5a00;--warnbg:#fff4dc;--acc:#1f5f7a}
+/* Cores do logótipo GestãoSST: azul-marinho, verde, turquesa e laranja */
+:root{--bg:#f4f7f8;--card:#fff;--ink:#142f4d;--mute:#5e6b7a;--line:#dde4ea;--ok:#0f8a62;--okbg:#e2f6ee;--bad:#b3261e;--badbg:#fbe9e7;--warn:#8a5a00;--warnbg:#fff4dc;--acc:#142f4d;--verde:#13b681;--turq:#1fa8b0;--laranja:#f89f0f}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 a{color:var(--acc)}
-header.top{background:var(--acc);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header.top{background:#fff;color:var(--acc);padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--verde)}
 header.top h1{font-size:18px;margin:0;font-weight:600}
-header.top a{color:#fff}
-header.top .url{background:rgba(255,255,255,.15);padding:3px 10px;border-radius:999px;font-size:13px;font-family:ui-monospace,monospace}
+header.top a{color:var(--acc)}
+header.top .url{background:#eef3f6;padding:3px 10px;border-radius:999px;font-size:13px;font-family:ui-monospace,monospace}
 header.top .right{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:14px}
-header.top button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}
+header.top button{background:#eef3f6;color:var(--acc);border:0;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}
 nav.tabs{display:flex;gap:4px;padding:8px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
 nav.tabs a{text-decoration:none;padding:10px 12px;border-radius:8px;color:var(--mute);white-space:nowrap}
 nav.tabs a.on{background:var(--acc);color:#fff}
@@ -35,8 +36,15 @@ th{color:var(--mute);font-weight:500;font-size:12px;text-transform:uppercase;let
 .item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .item .t{flex:1}.item small{color:var(--mute)}
 .empty{color:var(--mute);padding:12px 0}
-.login{max-width:380px;margin:60px auto}
+.login{max-width:380px;margin:40px auto}
+.login .logo-completo{display:block;margin:0 auto 20px;height:auto}
 .login form{display:flex;flex-direction:column;gap:12px}
 code{font-family:ui-monospace,monospace;font-size:.92em}
 @media print{nav,header .right,form,.noprint{display:none!important}body{background:#fff}}
 .alert.ok{background:var(--okbg);color:var(--ok);border:1px solid #bfe0cb}
+.marca{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.marca img{display:block}
+.marca-nome{font-weight:800;color:var(--acc);letter-spacing:-.02em;line-height:1}.marca-nome b{color:var(--verde);font-weight:800}
+.marca-sub{border-left:1px solid var(--line);padding-left:10px;margin-left:2px;font-weight:600;font-size:15px;color:var(--acc)}
+.btn:hover{background:#0d2238}.btn.sec:hover{background:#eef3f6}
+nav.tabs a.on{box-shadow:inset 0 -3px 0 var(--verde)}
